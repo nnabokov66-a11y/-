@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a7a">
+  <meta name="description" content="Расписание школы: классы, учителя и учебная неделя без пересечений.">
+  <title>Расписание школы</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/scheduler.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <aside class="sidebar">
+    <a class="brand" href="#result" aria-label="Расписание школы — главная">
+      <span class="brand-mark" data-icon="calendar"></span><span>Расписание<span class="brand-small">школы</span></span>
+    </a>
+    <p class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+    <nav class="desktop-nav" aria-label="Разделы приложения">
+      <button data-tab="result"><span data-icon="calendar"></span>Расписание</button>
+      <button data-tab="classes"><span data-icon="classes"></span>Классы<span id="classesBadge" class="nav-count">0</span></button>
+      <button data-tab="teachers"><span data-icon="users"></span>Учителя<span id="teachersBadge" class="nav-count">0</span></button>
+      <button data-tab="subs"><span data-icon="swap"></span>Отмены и окна</button>
+      <button data-tab="settings"><span data-icon="settings"></span>Настройки</button>
+      <button data-tab="sync"><span data-icon="cloud"></span>Синхронизация</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="small-symbol" data-icon="shield"></span><strong>Ваше рабочее пространство</strong><p>Работает без регистрации.<br>Данные остаются на устройстве.</p><span class="version-tag">Версия 3.0</span></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="mobile-brand" href="#result"><span data-icon="calendar"></span>Расписание школы</a>
+      <div class="breadcrumb">Школа<span>/</span><strong id="breadcrumbName">Расписание</strong></div>
+      <div class="topbar-right"><span id="saveStatus" class="save-status" role="status"><span class="status-dot"></span>Сохранено на устройстве</span><button class="icon-button" data-tab="settings" title="Настройки" aria-label="Открыть настройки"><span data-icon="settings"></span></button></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="startupNotice"></div>
+      <section id="screen-result" class="screen" aria-labelledby="title-result">
+        <div class="page-heading"><div><p class="eyebrow">УЧЕБНАЯ НЕДЕЛЯ</p><h1 id="title-result">Расписание</h1><p class="subtitle">Уроки, учителя и классы — всё по своим местам.</p></div><div class="heading-actions"><button class="button secondary" data-action="print"><span data-icon="printer"></span><span>Печать / PDF</span></button><button class="button primary generate-button" data-action="generate"><span data-icon="spark"></span><span>Сгенерировать</span></button></div></div>
+        <div id="metrics" class="metrics"></div>
+        <div class="workspace card">
+          <div class="workspace-toolbar"><div class="segmented" aria-label="Вид расписания"><button data-mode="class" class="active">По классам</button><button data-mode="teacher">По учителям</button></div><div class="workspace-options"><label class="sr-only" for="viewItem">Выберите класс или учителя</label><select id="viewItem" class="item-select"></select><div class="layout-switch" aria-label="Период просмотра"><button data-layout="week" title="Неделя" aria-label="Показать неделю"><span data-icon="grid"></span></button><button data-layout="day" title="День" aria-label="Показать день"><span data-icon="list"></span></button></div></div></div>
+          <div id="scheduleContent"></div>
+        </div>
+        <div id="scheduleNotices"></div>
+        <div class="bottom-note"><span data-icon="shield"></span><span>Генератор проверяет пересечения учителей и дневную нагрузку. Результат сохраняется только после проверки.</span></div>
+      </section>
+      <section id="screen-classes" class="screen" hidden aria-labelledby="title-classes">
+        <div class="page-heading"><div><p class="eyebrow">УЧЕБНЫЙ ПЛАН</p><h1 id="title-classes">Классы</h1><p class="subtitle">Учебные дни и нужное количество занятий.</p></div><button class="button primary" data-action="addClass"><span data-icon="plus"></span>Добавить класс</button></div>
+        <div id="classesContent"></div>
+      </section>
+      <section id="screen-teachers" class="screen" hidden aria-labelledby="title-teachers">
+        <div class="page-heading"><div><p class="eyebrow">КОМАНДА ШКОЛЫ</p><h1 id="title-teachers">Учителя</h1><p class="subtitle">Предметы, классы и комфортная нагрузка.</p></div><button class="button primary" data-action="addTeacher"><span data-icon="plus"></span>Добавить учителя</button></div>
+        <label class="search-field"><span data-icon="search"></span><input id="teacherSearch" type="search" placeholder="Найти учителя или предмет" aria-label="Поиск учителей"></label>
+        <div id="teachersContent" class="teacher-grid"></div>
+      </section>
+      <section id="screen-subs" class="screen" hidden aria-labelledby="title-subs">
+        <div class="page-heading"><div><p class="eyebrow">ИЗМЕНЕНИЯ В РАСПИСАНИИ</p><h1 id="title-subs">Отмены и окна</h1><p class="subtitle">Отсутствие учителя на один урок или весь день.</p></div><button class="button primary" data-action="addSub"><span data-icon="plus"></span>Добавить отмену</button></div>
+        <div class="notice info"><span data-icon="info"></span><p>Номера остальных уроков сохраняются, чтобы не создавать пересечений. Отменённые уроки в конце дня убираются; вместо урока внутри дня остаётся свободная позиция.</p></div>
+        <div id="subsContent"></div>
+      </section>
+      <section id="screen-settings" class="screen" hidden aria-labelledby="title-settings">
+        <div class="page-heading"><div><p class="eyebrow">ВАШЕ ПРИЛОЖЕНИЕ</p><h1 id="title-settings">Настройки</h1><p class="subtitle">Учебная неделя, резервные копии и данные.</p></div></div>
+        <div class="settings-grid"><form id="settingsForm" class="card settings-card"><div class="section-title"><span class="title-icon" data-icon="calendar"></span><div><h2>Учебная неделя</h2><p>Эти дни используются для новых классов.</p></div></div><fieldset><legend>Учебные дни по умолчанию</legend><div id="settingsDays" class="day-checks"></div></fieldset><label class="field">Максимум уроков в день у класса<input id="maxPerDay" name="max" type="number" min="1" max="10" required></label><p class="field-help">Предпочтительные дни учителя — пожелание. Лимиты нагрузки и запрет пересечений обязательны.</p><button class="button blue" type="submit">Сохранить настройки</button></form>
+        <div class="card settings-card"><div class="section-title"><span class="title-icon" data-icon="folder"></span><div><h2>Резервные копии</h2><p>Сохраните данные или перенесите их на другое устройство.</p></div></div><div class="stack"><button class="button secondary" data-action="export"><span data-icon="download"></span>Скачать JSON</button><button class="button secondary" data-action="import"><span data-icon="upload"></span>Открыть JSON</button><button class="button secondary" data-action="restoreBackup"><span data-icon="undo"></span>Восстановить предыдущую копию</button></div><p class="field-help">Поддерживаются файлы прежней веб-версии и настольной программы. Некорректный файл не заменит текущие данные.</p></div>
+        <div class="card settings-card"><div class="section-title"><span class="title-icon" data-icon="spark"></span><div><h2>Посмотреть на примере</h2><p>Три класса, четыре учителя и готовый учебный план.</p></div></div><button class="button secondary" data-action="demo">Загрузить пример</button><p class="field-help">Демонстрационные данные загружаются только по вашей команде.</p></div>
+        <div class="card settings-card danger-zone"><h2>Очистить приложение</h2><p>Удалить классы, учителей, отмены и расписание с этого устройства.</p><button class="button danger" data-action="reset">Очистить все данные</button></div></div>
+        <div class="notice info"><span data-icon="info"></span><p>Для установки на главный экран откройте веб-версию по HTTPS и выберите в меню браузера «Установить приложение». При открытии файла напрямую основной интерфейс работает, установка и офлайн-кэш недоступны.</p></div>
+      </section>
+      <section id="screen-sync" class="screen" hidden aria-labelledby="title-sync">
+        <div class="page-heading"><div><p class="eyebrow">МЕЖДУ УСТРОЙСТВАМИ</p><h1 id="title-sync">Синхронизация</h1><p class="subtitle">Общая копия расписания в вашем проекте Supabase.</p></div></div>
+        <div class="settings-grid"><form id="syncConnectForm" class="card settings-card"><h2>Подключение</h2><p class="field-help">Один проект и аккаунт на всех устройствах. SQL для настройки входит в архив.</p><label class="field">Адрес проекта<input id="sbUrl" type="url" placeholder="https://example.supabase.co" required autocomplete="url"></label><label class="field">Публичный ключ проекта<input id="sbKey" type="password" placeholder="anon / publishable key" required autocomplete="off"></label><button class="button blue" type="submit">Подключить</button><p class="field-help">Используйте публичный ключ. Секретные и service_role ключи здесь не принимаются.</p></form>
+        <form id="syncAuthForm" class="card settings-card"><h2>Аккаунт</h2><label class="field">Электронная почта<input id="email" type="email" autocomplete="username" required></label><label class="field">Пароль<input id="password" type="password" minlength="6" autocomplete="current-password" required></label><div class="button-row"><button class="button blue" type="submit">Войти</button><button class="button secondary" type="button" data-action="signup">Создать аккаунт</button><button class="button text" type="button" data-action="signout">Выйти</button></div></form>
+        <div class="card settings-card span-all"><div class="section-title"><span class="title-icon" data-icon="cloud"></span><div><h2>Передача данных</h2><p id="syncStatus" role="status">Синхронизация не подключена.</p></div></div><div class="button-row"><button class="button secondary" data-action="cloudPull"><span data-icon="download"></span>Загрузить из облака</button><button class="button blue" data-action="cloudPush"><span data-icon="upload"></span>Отправить в облако</button></div><p class="field-help">Перед заменой вы увидите подтверждение. Изменение облачной копии другим устройством проверяется перед записью. Синхронизация запускается вручную.</p></div></div>
+      </section>
+      <footer class="app-footer"><span>Расписание школы</span><span>Планируйте неделю спокойно</span></footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Разделы"><button data-tab="result"><span data-icon="calendar"></span><span>Расписание</span></button><button data-tab="classes"><span data-icon="classes"></span><span>Классы</span></button><button data-tab="teachers"><span data-icon="users"></span><span>Учителя</span></button><button data-tab="subs"><span data-icon="swap"></span><span>Отмены</span></button><button data-action="more"><span data-icon="more"></span><span>Ещё</span></button></nav>
+  <dialog id="editor" aria-labelledby="dialogTitle"><form id="editorForm"><div id="editorContent"></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <div id="printArea" hidden></div>
+</body>
+</html>
