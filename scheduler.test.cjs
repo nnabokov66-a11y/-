@@ -1,7 +1,7 @@
 'use strict';
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../assets/scheduler.js');
+const C = require('./assets/scheduler.js');
 function rng(seed) { return () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296); }
 function shared() {
   return {days:[0,1], max_per_day:3, classes:[{name:'А',days:[0,1],lessons:[['Математика',2]]},{name:'Б',days:[0,1],lessons:[['Математика',2]]}], teachers:[{name:'Учитель',subjects:['Математика'],classes:['А','Б'],max_hours:2,pref_days:[0,1]}],subs:[],raw:null};
